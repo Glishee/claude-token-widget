@@ -23,6 +23,7 @@ function createWidgetWindow(position) {
     resizable: false,
     skipTaskbar: true,
     webPreferences: {
+      // Local utility only — no remote content loaded; nodeIntegration intentionally enabled
       nodeIntegration: true,
       contextIsolation: false
     }
@@ -55,6 +56,7 @@ function createSettingsWindow() {
     resizable: false,
     alwaysOnTop: true,
     webPreferences: {
+      // Local utility only — no remote content loaded; nodeIntegration intentionally enabled
       nodeIntegration: true,
       contextIsolation: false
     }
@@ -70,6 +72,7 @@ function createTray() {
   tray.setToolTip('Claude Tokens');
 
   tray.on('click', () => {
+    if (!widgetWindow || widgetWindow.isDestroyed()) return;
     if (widgetWindow.isVisible()) {
       widgetWindow.hide();
     } else {
@@ -82,7 +85,9 @@ function createTray() {
 
 function updateTrayMenu() {
   const menu = Menu.buildFromTemplate([
-    { label: 'Show Widget', click: () => widgetWindow.show() },
+    { label: 'Show Widget', click: () => {
+      if (widgetWindow && !widgetWindow.isDestroyed()) widgetWindow.show();
+    }},
     { label: 'Settings', click: () => createSettingsWindow() },
     { type: 'separator' },
     { label: 'Quit', click: () => { app.quit(); } }
@@ -92,6 +97,7 @@ function updateTrayMenu() {
 
 function pushUpdate() {
   if (!widgetWindow || widgetWindow.isDestroyed()) return;
+  if (!tray) return;
   const { daily, weekly } = parseTokens();
   const { dailyLimit, weeklyLimit } = loadSettings();
 
@@ -119,7 +125,12 @@ app.whenReady().then(() => {
   watcher.on('add', () => pushUpdate());
 
   // Fallback poll every 60 seconds
-  setInterval(pushUpdate, 60_000);
+  const pollInterval = setInterval(pushUpdate, 60_000);
+
+  app.on('will-quit', () => {
+    watcher.close();
+    clearInterval(pollInterval);
+  });
 });
 
 app.on('window-all-closed', (e) => e.preventDefault());
@@ -132,7 +143,7 @@ ipcMain.on('settings:open', () => createSettingsWindow());
 ipcMain.on('settings:get', (e) => {
   const settings = loadSettings();
   e.sender.send('settings:load', settings);
-  pushUpdate();
+  // Removed: pushUpdate() — settings window only needs settings:load reply
 });
 
 ipcMain.on('settings:save', (_e, updates) => {
