@@ -8,12 +8,16 @@ const STORE_PATH = process.env.STORE_PATH_OVERRIDE ||
 const DEFAULTS = {
   dailyLimit: 1000000,
   weeklyLimit: 7000000,
-  position: { x: 1700, y: 20 }
+  position: { x: 1680, y: 20 }
 };
+
+function stripBOM(str) {
+  return str.charCodeAt(0) === 0xFEFF ? str.slice(1) : str;
+}
 
 function loadSettings() {
   try {
-    const raw = fs.readFileSync(STORE_PATH, 'utf8');
+    const raw = stripBOM(fs.readFileSync(STORE_PATH, 'utf8'));
     return { ...DEFAULTS, ...JSON.parse(raw) };
   } catch {
     return { ...DEFAULTS };

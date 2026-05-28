@@ -16,7 +16,7 @@ test('loadSettings returns defaults when file missing', () => {
   const s = loadSettings();
   expect(s.dailyLimit).toBe(1000000);
   expect(s.weeklyLimit).toBe(7000000);
-  expect(s.position).toEqual({ x: 1700, y: 20 });
+  expect(s.position).toEqual({ x: 1680, y: 20 });
 });
 
 test('saveSettings writes and returns merged settings', () => {
