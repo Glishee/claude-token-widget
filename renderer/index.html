@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="title">Claude Tokens</span>
+    <div class="controls no-drag">
+      <button id="btn-settings" title="Settings">⚙</button>
+      <button id="btn-hide" title="Hide">✕</button>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">
+        <span class="name">Today</span>
+        <span><span class="value" id="daily-val">--</span><span class="pct" id="daily-pct"></span></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="daily-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-label">
+        <span class="name">Week</span>
+        <span><span class="value" id="weekly-val">--</span><span class="pct" id="weekly-pct"></span></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="weekly-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
