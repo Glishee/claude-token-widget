@@ -136,7 +136,9 @@ app.whenReady().then(() => {
 app.on('window-all-closed', (e) => e.preventDefault());
 
 // IPC handlers
-ipcMain.on('window:hide', () => widgetWindow.hide());
+ipcMain.on('window:hide', () => {
+  if (widgetWindow && !widgetWindow.isDestroyed()) widgetWindow.hide();
+});
 
 ipcMain.on('settings:open', () => createSettingsWindow());
 
